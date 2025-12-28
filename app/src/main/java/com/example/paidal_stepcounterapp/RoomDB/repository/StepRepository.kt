@@ -11,26 +11,45 @@ import java.time.format.DateTimeFormatter
 
 class StepRepository(private val stepDao: StepDao) {
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 
-    // Get today's steps
-    @RequiresApi(Build.VERSION_CODES.O)
+    // ==================== ASYNCHRONOUS / FLOW ====================
+
     fun getTodayStepsFlow(): Flow<StepEntity?> {
         val today = LocalDate.now().format(dateFormatter)
         return stepDao.getStepByDateFlow(today)
     }
 
-    // Get all steps
-    fun getAllSteps(): Flow<List<StepEntity>> {
-        return stepDao.getAllSteps()
+    suspend fun getLastSevenDays(): List<StepEntity> = stepDao.getLastSevenDays()
+
+    // ==================== SYNCHRONOUS (FOR REBOOT RECOVERY) ====================
+
+    /**
+     * Synchronous version to get today's StepEntity.
+     * Used in StepCounterService when recovering steps after device reboot.
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun getTodayStepsSync(): StepEntity? {
+        val today = LocalDate.now().format(dateFormatter)
+        return stepDao.getStepByDateSync(today)  // You'll need this in StepDao
     }
 
-    // Insert or update today's steps
+    /**
+     * Synchronous version to get just today's step count (int).
+     * More lightweight than fetching full entity.
+     */
+    @JvmName("getTodayStepCountSync")
+    fun getTodayStepCountSync(): Int {
+        val today = LocalDate.now().format(dateFormatter)
+        return stepDao.getStepCountByDateSync(today)
+    }
+
+    // ==================== CORE OPERATIONS ====================
+
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun updateTodaySteps(steps: Int) {
         val today = LocalDate.now().format(dateFormatter)
-        val existing = stepDao.getStepByDate(today)
+        val existing = stepDao.getStepByDate(today)  // existing suspend is fine here
 
         val distance = StepCalculator.calculateDistance(steps)
         val calories = StepCalculator.calculateCalories(steps)
@@ -53,18 +72,8 @@ class StepRepository(private val stepDao: StepDao) {
         }
     }
 
-    // Get last 7 days
-    suspend fun getLastSevenDays(): List<StepEntity> {
-        return stepDao.getLastSevenDays()
-    }
+    // ==================== STATISTICS ====================
 
-    // Get last 30 days
-    suspend fun getLastThirtyDays(): List<StepEntity> {
-        return stepDao.getLastThirtyDays()
-    }
-
-    // Calculate current streak
-    @RequiresApi(Build.VERSION_CODES.O)
     suspend fun calculateCurrentStreak(): Int {
         val allSteps = stepDao.getAllStepsForStreak()
         var streak = 0
@@ -85,32 +94,14 @@ class StepRepository(private val stepDao: StepDao) {
         return streak
     }
 
-    // Get total lifetime steps
-    suspend fun getTotalLifetimeSteps(): Int {
-        return stepDao.getTotalSteps() ?: 0
-    }
+    suspend fun getTotalLifetimeSteps(): Int = stepDao.getTotalSteps() ?: 0
+    suspend fun getTotalDistance(): Double = stepDao.getTotalDistance() ?: 0.0
+    suspend fun getTotalCalories(): Int = stepDao.getTotalCalories() ?: 0
+    suspend fun getTotalCO2Saved(): Double = stepDao.getTotalCO2Saved() ?: 0.0
+    suspend fun getGoalMetDays(): Int = stepDao.getGoalMetDaysCount()
 
-    // Get total distance
-    suspend fun getTotalDistance(): Double {
-        return stepDao.getTotalDistance() ?: 0.0
-    }
+    // ==================== MAINTENANCE ====================
 
-    // Get total calories
-    suspend fun getTotalCalories(): Int {
-        return stepDao.getTotalCalories() ?: 0
-    }
-
-    // Get total CO2 saved
-    suspend fun getTotalCO2Saved(): Double {
-        return stepDao.getTotalCO2Saved() ?: 0.0
-    }
-
-    // Get goal met days
-    suspend fun getGoalMetDays(): Int {
-        return stepDao.getGoalMetDaysCount()
-    }
-
-    // Delete records older than 90 days
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun deleteOldRecords() {
         val ninetyDaysAgo = LocalDate.now().minusDays(90).format(dateFormatter)

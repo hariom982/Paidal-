@@ -11,8 +11,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.paidal_stepcounterapp"
-        minSdk = 24
+        applicationId = "com.deeprootsoftwares.paidal_stepcounterapp"
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -48,6 +48,7 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     kapt("androidx.room:room-compiler:2.6.1")
 
+    implementation ("com.google.code.gson:gson:2.11.0")
     // WorkManager for background tasks
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation(libs.androidx.core.ktx)

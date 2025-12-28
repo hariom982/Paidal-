@@ -11,8 +11,8 @@ data class AchievementEntity(
     val category: String,
     val description: String,
     val reward: String,
-    val unlocked: Boolean = false,
-    val progress: Int = 0,
+    var unlocked: Boolean = false,
+    var progress: Int = 0,
     val unlockedDate: String? = null,
     val rarity: String // "COMMON", "RARE", "EPIC", "LEGENDARY"
 )

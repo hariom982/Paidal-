@@ -3,6 +3,7 @@ package com.example.paidal_stepcounterapp.dataModels
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.time.LocalDate
 
 data class Achievement(
     val id: Int,
@@ -17,11 +18,12 @@ data class Achievement(
     val progress: Int,
     val rarity: Rarity,
     val motivation: String? = null,
-    val certificate: String? = null
-)
+    val certificate: String? = null,
+    val impacts: AchievementImpacts?=null
+    )
 
 enum class AchievementCategory {
-    DAILY, MONTHLY, LONGTERM, CO2, SPECIAL, GAMIFIED, ALL
+    DAILY, MONTHLY,ALL
 }
 
 enum class Rarity(val color: Color) {
@@ -34,9 +36,16 @@ enum class Rarity(val color: Color) {
 data class DayData(
     val day: String,
     val steps: Int,
-    val goal: Int = 10000
+    val goal: Int = 10000,
+    val date: LocalDate,
+    val dayOfMonth: Int
 )
 
 enum class Tab {
-    TODAY, WEEKLY, ACHIEVEMENTS
+    TODAY, WEEKLY, GOALS
 }
+data class AchievementImpacts(
+    val environmental: List<String>,
+    val health: List<String>,
+    val economic: List<String>
+)

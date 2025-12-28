@@ -54,4 +54,10 @@ interface StepDao {
 
     @Query("SELECT * FROM steps_table ORDER BY date DESC")
     suspend fun getAllStepsForStreak(): List<StepEntity>
+
+    @Query("SELECT * FROM steps_table WHERE date = :date LIMIT 1")
+    fun getStepByDateSync(date: String): StepEntity?
+
+    @Query("SELECT steps FROM steps_table WHERE date = :date LIMIT 1")
+    fun getStepCountByDateSync(date: String): Int
 }

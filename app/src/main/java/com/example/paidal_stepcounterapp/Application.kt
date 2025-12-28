@@ -3,6 +3,7 @@ package com.example.paidal_stepcounterapp
 import android.app.Application
 import android.content.Intent
 import android.os.Build
+import com.example.paidal_stepcounterapp.RoomDB.Dao.StepDao
 import com.example.paidal_stepcounterapp.RoomDB.database.AppDatabase
 import com.example.paidal_stepcounterapp.RoomDB.repository.AchievementRepository
 import com.example.paidal_stepcounterapp.RoomDB.repository.StepRepository

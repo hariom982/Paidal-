@@ -23,6 +23,9 @@ interface AchievementDao {
     @Query("SELECT * FROM achievements_table")
     fun getAllAchievements(): Flow<List<AchievementEntity>>
 
+    @Query("SELECT * FROM achievements_table")
+    suspend fun getAllAchievementsSync(): List<AchievementEntity>
+
     @Query("SELECT * FROM achievements_table WHERE id = :id")
     suspend fun getAchievementById(id: Int): AchievementEntity?
 

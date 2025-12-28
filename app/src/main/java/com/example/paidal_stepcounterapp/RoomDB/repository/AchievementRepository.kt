@@ -4,6 +4,8 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.example.paidal_stepcounterapp.RoomDB.AchievementEntity
 import com.example.paidal_stepcounterapp.RoomDB.Dao.AchievementDao
+import com.example.paidal_stepcounterapp.RoomDB.Dao.StepDao
+import com.example.paidal_stepcounterapp.RoomDB.StepEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -18,7 +20,6 @@ class AchievementRepository(private val achievementDao: AchievementDao) {
         return achievementDao.getUnlockedCount()
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     suspend fun unlockAchievement(id: Int) {
         val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
         achievementDao.unlockAchievement(id, today)
@@ -36,7 +37,7 @@ class AchievementRepository(private val achievementDao: AchievementDao) {
     private fun createInitialAchievements(): List<AchievementEntity> {
         return listOf(
             AchievementEntity(1, "Day One Eco Starter", "DAILY",
-                "Walk 10,000 steps in a single day", "1 Green Leaf Badge",
+                "Walk 10,000 steps in a single day", "1 Bonus Green Points",
                 false, 0, null, "COMMON"),
             AchievementEntity(2, "Consistency Beginner", "DAILY",
                 "Walk 10,000 steps for 3 days", "3 Bonus Green Points",
@@ -48,7 +49,7 @@ class AchievementRepository(private val achievementDao: AchievementDao) {
                 "Maintain 10,000 steps for 15 consecutive days", "+5 Green Points",
                 false, 0, null, "RARE"),
             AchievementEntity(5, "Green Month Champion", "MONTHLY",
-                "Maintain 10,000 steps for 30 days straight", "10 Real Trees Planted",
+                "Maintain 10,000 steps for 30 days straight", "You have saved 700kg of carbon emission",
                 false, 0, null, "EPIC"),
             // Add all 15 achievements here...
         )
